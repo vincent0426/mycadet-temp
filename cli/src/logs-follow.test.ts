@@ -1,4 +1,4 @@
-import { resolveLockfilePath, resolveLogDir } from "@mycadet/local-mode";
+import { resolveLockfilePath } from "@mycadet/local-mode";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,6 +9,7 @@ import { makeEntry } from "./__tests__/helpers/lockfile-entry.js";
 const testDir = mkdtempSync(join(tmpdir(), "cli-logs-follow-test-"));
 const originalConfigHome = process.env.XDG_CONFIG_HOME;
 const cliEntry = join(import.meta.dir, "index.ts");
+const logDir = join(testDir, "mine", "logs");
 
 beforeAll(() => {
   process.env.XDG_CONFIG_HOME = testDir;
@@ -18,10 +19,15 @@ beforeAll(() => {
     JSON.stringify({ assistants: [] }) + "\n",
   );
   makeEntry({ assistantId: "mine", instanceDir: join(testDir, "mine") });
-  mkdirSync(resolveLogDir(), { recursive: true });
+  // Both files are followed, so both watchers must close on the signal.
+  mkdirSync(logDir, { recursive: true });
   writeFileSync(
-    join(resolveLogDir(), "hatch.log"),
+    join(logDir, "assistant-stdout.log"),
     "2026-01-01T00:00:01.000Z [daemon] ready\n",
+  );
+  writeFileSync(
+    join(logDir, "gateway-stdout.log"),
+    "2026-01-01T00:00:00.000Z [gateway] up\n",
   );
 });
 

@@ -20,7 +20,10 @@ export {
   guardianTokenPath,
 } from "./config";
 export { stageBasetenBuildContext } from "./remotes/baseten/context";
-export { getGatewayPidPath } from "./remotes/local/instance";
+export {
+  getGatewayPidPath,
+  getLocalInstanceDir,
+} from "./remotes/local/instance";
 export { assistantAsleepMessage, isAssistantAsleep } from "./assistant-asleep";
 export {
   localRuntimeWebDist,
@@ -142,6 +145,8 @@ export {
   resetLogFile,
   closeLogFile,
   writeToLogFile,
+  RUNTIME_LOG_SERVICES,
+  runtimeLogPath,
 } from "./xdg-log";
 export type { SleepResult } from "./operations/sleep";
 export {
