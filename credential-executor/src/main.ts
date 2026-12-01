@@ -156,7 +156,7 @@ export function buildCrudHandlers(
  * the signal aborts. The listener stays open across connections so a client
  * that disconnects can reconnect without CES re-binding.
  */
-function serveStandaloneSocket(opts: {
+export function serveStandaloneSocket(opts: {
   socketPath: string;
   handlers: RpcHandlerRegistry;
   signal: AbortSignal;
@@ -178,6 +178,10 @@ function serveStandaloneSocket(opts: {
     onHandshakeComplete,
     onApiKeyUpdate,
   } = opts;
+
+  // A stop that landed during startup already fired; listening now would
+  // keep the process alive with nothing left to close it.
+  if (signal.aborted) return;
 
   if (!isNamedPipePath(socketPath)) {
     mkdirSync(dirname(socketPath), { recursive: true });
@@ -253,10 +257,13 @@ function serveStandaloneSocket(opts: {
 
 let connectionCount = 0;
 
-function startHealthServer(
+export function startHealthServer(
   port: number,
   signal: AbortSignal,
 ): ReturnType<typeof Bun.serve> | null {
+  // Same as the socket: a stop during startup has already fired.
+  if (signal.aborted) return null;
+
   // Listen on every interface so kubelet httpGet probes can hit the pod IP.
   // This port serves liveness/readiness probes ONLY — credential invocation
   // is IPC-only over the shared Unix socket.
